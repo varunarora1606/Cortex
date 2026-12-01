@@ -1,0 +1,29 @@
+{
+  "name": "rag",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "scratch": "tsx src/scratch.ts",
+    "ingest": "tsx src/ingest.ts",
+    "ask": "tsx src/ask.ts"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "directories": {
+    "doc": "docs"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "esbuild": "^0.28.2",
+    "openai": "^7.65.0",
+    "undici-types": "^8.9.0"
+  },
+  "type": "module",
+  "keywords": []
+}

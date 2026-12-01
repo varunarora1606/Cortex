@@ -1,0 +1,8 @@
+import "dotenv/config";
+import OpenAI from "openai"
+
+export const CLIENT = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+    baseURL: process.env.OPENAI_API_BASE_URL,
+})
+
