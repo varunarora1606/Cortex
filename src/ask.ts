@@ -9,6 +9,10 @@ if (!question) {
 }
 
 const hits = await retrieve(question);
+// if(hits.length === 0) {
+//   console.log("No relevant docs found")
+//   process.exit(0)
+// }
 
 const context = hits
   .map((h, i) => `[${i + 1}] (${h.source})\n${h.content}`)

@@ -12,5 +12,6 @@ export async function retrieve(question: string, topK = 3) {
   return index
     .map((c) => ({ ...c, score: cosine(q, c.embedding) }))
     .sort((a, b) => b.score - a.score)
-    .slice(0, topK);
+    .slice(0, topK)
+    // .filter((c) => c.score > 0.5);
 }

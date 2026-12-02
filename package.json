@@ -6,7 +6,8 @@
   "scripts": {
     "scratch": "tsx src/scratch.ts",
     "ingest": "tsx src/ingest.ts",
-    "ask": "tsx src/ask.ts"
+    "ask": "tsx src/ask.ts",
+    "eval": "tsx src/eval.ts"
   },
   "author": "",
   "license": "ISC",
