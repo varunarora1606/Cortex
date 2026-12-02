@@ -1,17 +1,28 @@
-import { cosine, embed } from "./embeddings";
-import { loadIndex } from "./store";
+import { COLLECTION, dbClient } from "./db";
+import { embed } from "./embeddings";
+
+interface ChunkPayload {
+  content: string;
+  source: string;
+  id: number;
+}
 
 export async function retrieve(question: string, topK = 3) {
-  const index = await loadIndex();
-  if (index.length === 0) {
-    throw new Error("Index is empty. Run `npm run ingest` first.");
+  const [queryVector] = await embed([question]);
+
+  if (!queryVector) {
+    throw new Error("Failed to generate query embedding.");
   }
 
-  const [q] = await embed([question]);
+  const result = await dbClient.query(COLLECTION, {
+    query: queryVector,
+    limit: topK,
+    with_payload: true,
+  });
 
-  return index
-    .map((c) => ({ ...c, score: cosine(q, c.embedding) }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, topK)
-    // .filter((c) => c.score > 0.5);
+  return result.points.map(p => {
+    const payload = p.payload as unknown as ChunkPayload
+
+    return {...payload, score: p.score}
+  });
 }
