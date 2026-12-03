@@ -6,9 +6,7 @@ export interface StoredChunks extends Chunk {
   embedding: number[];
 }
 
-const PATH = "storage/index.json";
-
-export async function clearIndex() {
+export async function clearIndex(): Promise<void> {
   await dbClient.delete(COLLECTION, {
     filter: {},
     wait: true,
@@ -32,11 +30,13 @@ export async function saveIndex(chunks: StoredChunks[]): Promise<void> {
   });
 }
 
-// export async function loadIndex(): Promise<StoredChunks[]> {
-//   try {
-//     return JSON.parse(await readFile(PATH, "utf-8"));
-//   } catch (e: any) {
-//     if (e.code === "ENOENT") return [];
-//     throw e;
-//   }
-// }
+export async function deleteBySource(sources: string[]): Promise<void> {
+  for (const source of sources) {
+    await dbClient.delete(COLLECTION, {
+      wait: true,
+      filter: {
+        must: [{ key: "source", match: { value: source } }],
+      },
+    });
+  }
+}

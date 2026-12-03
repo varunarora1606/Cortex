@@ -4,7 +4,7 @@ import { embed } from "./embeddings";
 interface ChunkPayload {
   content: string;
   source: string;
-  id: number;
+  id: string;
 }
 
 export async function retrieve(question: string, topK = 3) {

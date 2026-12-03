@@ -1,14 +1,26 @@
 import { chunkDocs } from "./chunker";
 import { initCollection } from "./db";
+import { compareDocuments } from "./documentDiff";
 import { embed } from "./embeddings";
 import { loadDocs } from "./loader";
-import { clearIndex, saveIndex, StoredChunks } from "./store";
+import { hashContent, loadManifest, saveManifest } from "./manifest";
+import { clearIndex, deleteBySource, saveIndex, StoredChunks } from "./store";
 
 const docs = await loadDocs("docs");
-const chunks = chunkDocs(docs);
-console.log(`${docs.length} files → ${chunks.length} chunks`);
+const manifest = await loadManifest();
 
-await initCollection()
+const diff = compareDocuments(docs, manifest);
+
+console.log("Added:", diff.added.length);
+console.log("Changed:", diff.changed.length);
+console.log("Unchanged:", diff.unchanged.length);
+console.log("Deleted:", diff.deleted.length);
+
+await initCollection();
+
+const docsToIndex = [...diff.added, ...diff.changed];
+const chunks = chunkDocs(docsToIndex);
+console.log(`${docsToIndex.length} files → ${chunks.length} chunks`);
 
 const stored: StoredChunks[] = [];
 const BATCH = 64;
@@ -23,6 +35,29 @@ for (let i = 0; i < chunks.length; i += BATCH) {
   console.log(`embedded ${stored.length}/${chunks.length}`);
 }
 
-await clearIndex();
+// Remove old chunks belonging to changed or deleted documents.
+const sourcesToDelete = [
+  ...diff.changed.map((doc) => doc.source),
+  ...diff.deleted,
+];
+await deleteBySource(sourcesToDelete);
+
+// Insert new Chunks
 await saveIndex(stored);
-console.log("saved to db");
+
+const newManifest = {...manifest}
+for (const doc of docsToIndex) {
+  newManifest[doc.source] = {
+    hash: hashContent(doc.content),
+    chunkIds: chunks.filter(chunk => chunk.source === doc.source).map(chunk => chunk.id),
+    updatedAt: new Date().toISOString()
+  }
+}
+
+for (const source of sourcesToDelete) {
+  delete newManifest[source]
+}
+
+await saveManifest(newManifest)
+
+console.log("Incremental ingestion complete.");
