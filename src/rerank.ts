@@ -4,7 +4,7 @@ interface RerankCandidate {
   content: string;
 }
 
-interface CohereRerankResponse {
+interface RerankResponse {
   results: {
     index: number;
     relevance_score: number;
@@ -42,10 +42,10 @@ export async function rerank<T extends RerankCandidate>(
 
   if (!response.ok) {
     const error = await response.text();
-    throw new Error(`Cohere reranking failed: ${response.status} ${error}`);
+    throw new Error(`Reranking failed: ${response.status} ${error}`);
   }
 
-  const data = (await response.json()) as CohereRerankResponse;
+  const data = (await response.json()) as RerankResponse;
 
   return data.results.map((result) => {
     const candidate = candidates[result.index];
