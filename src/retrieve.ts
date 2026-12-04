@@ -15,14 +15,22 @@ export async function retrieve(question: string, topK = 3) {
   }
 
   const result = await dbClient.query(COLLECTION, {
-    query: queryVector,
+    prefetch: [
+      { query: queryVector, using: "dense", limit: 20 },
+      {
+        query: { text: question, model: "qdrant/bm25" },
+        using: "bm25",
+        limit: 20,
+      },
+    ],
+    query: { fusion: "rrf" },
     limit: topK,
     with_payload: true,
   });
 
-  return result.points.map(p => {
-    const payload = p.payload as unknown as ChunkPayload
+  return result.points.map((p) => {
+    const payload = p.payload as unknown as ChunkPayload;
 
-    return {...payload, score: p.score}
+    return { ...payload, score: p.score };
   });
 }

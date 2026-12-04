@@ -12,8 +12,13 @@ export async function initCollection() {
   if (!exists.exists) {
     await dbClient.createCollection(COLLECTION, {
       vectors: {
-        size: 768,
-        distance: "Cosine",
+        dense: {
+          size: 768,
+          distance: "Cosine",
+        },
+      },
+      sparse_vectors: {
+        bm25: { modifier: "idf" },
       },
     });
     console.log("Created Cortex collection");

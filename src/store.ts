@@ -20,7 +20,13 @@ export async function saveIndex(chunks: StoredChunks[]): Promise<void> {
     wait: true,
     points: chunks.map((chunk) => ({
       id: crypto.randomUUID(),
-      vector: chunk.embedding,
+      vector: {
+        dense: chunk.embedding,
+        bm25: {
+          text: chunk.content,
+          model: "qdrant/bm25"
+        }
+      },
       payload: {
         source: chunk.source,
         content: chunk.content,
