@@ -7,6 +7,8 @@ interface ChunkPayload {
   id: string;
 }
 
+export type Hit = ChunkPayload & {score: number}
+
 export async function retrieve(question: string, topK = 3) {
   const [queryVector] = await embed([question], "query");
 
