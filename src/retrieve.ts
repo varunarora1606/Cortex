@@ -8,7 +8,7 @@ interface ChunkPayload {
 }
 
 export async function retrieve(question: string, topK = 3) {
-  const [queryVector] = await embed([question]);
+  const [queryVector] = await embed([question], "query");
 
   if (!queryVector) {
     throw new Error("Failed to generate query embedding.");

@@ -4,7 +4,7 @@ import { compareDocuments } from "./documentDiff";
 import { embed } from "./embeddings";
 import { loadDocs } from "./loader";
 import { hashContent, loadManifest, saveManifest } from "./manifest";
-import { clearIndex, deleteBySource, saveIndex, StoredChunks } from "./store";
+import { deleteBySource, saveIndex, StoredChunks } from "./store";
 
 const docs = await loadDocs("docs");
 const manifest = await loadManifest();
@@ -27,7 +27,7 @@ const BATCH = 64;
 
 for (let i = 0; i < chunks.length; i += BATCH) {
   const batch = chunks.slice(i, i + BATCH);
-  const vector = await embed(batch.map((b) => b.content));
+  const vector = await embed(batch.map((b) => b.content), "document");
   if (i === 0) {
     console.log("Embedding dimensions:", vector[0].length);
   }
