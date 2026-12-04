@@ -1,5 +1,6 @@
 import { COLLECTION, dbClient } from "./db";
 import { embed } from "./embeddings";
+import { mmr } from "./mmr";
 
 interface ChunkPayload {
   content: string;
@@ -17,6 +18,7 @@ export async function retrieve(question: string, topK = 3) {
   }
 
   // Hybrid
+  // Step 1: Dense + BM25 retrieval, followed by RRF fusion.
   const result = await dbClient.query(COLLECTION, {
     prefetch: [
       { query: queryVector, using: "dense", limit: 20 },
@@ -29,7 +31,33 @@ export async function retrieve(question: string, topK = 3) {
     query: { fusion: "rrf" },
     limit: topK,
     with_payload: true,
+    with_vector: ["dense"],
   });
+
+  // Step 2: Prepare candidates for MMR.
+  const candidates = result.points.map((p) => {
+    const payload = p.payload as unknown as ChunkPayload;
+
+    const vectors = p.vector as unknown as Record<string, number[]> | undefined;
+
+    const embedding = vectors?.dense;
+
+    if (!embedding) {
+      throw new Error(`Missing dense vector for chunk ${payload.id}`);
+    }
+
+    return {
+      ...payload,
+      score: p.score,
+      embedding,
+    };
+  });
+
+  // Step 3: Select relevant and diverse chunks.
+  const selected = mmr(queryVector, candidates, topK, 0.7);
+
+  // Step 4: Remove embeddings before returning to answer.ts.
+  return selected.map(({ embedding, ...hit }) => hit);
 
   // // Vector
   //
@@ -39,10 +67,4 @@ export async function retrieve(question: string, topK = 3) {
   //   limit: topK,
   //   with_payload: true,
   // });
-
-  return result.points.map((p) => {
-    const payload = p.payload as unknown as ChunkPayload;
-
-    return { ...payload, score: p.score };
-  });
 }

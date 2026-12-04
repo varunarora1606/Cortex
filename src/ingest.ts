@@ -35,7 +35,7 @@ for (let i = 0; i < chunks.length; i += BATCH) {
   console.log(`embedded ${stored.length}/${chunks.length}`);
 }
 
-// Remove old chunks belonging to changed or deleted documents.
+// Remove chunks belonging to added(if any: for mid crash protection), changed or deleted documents.
 const sourcesToDelete = [
   ...docsToIndex.map((doc) => doc.source),
   ...diff.deleted,
