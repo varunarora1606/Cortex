@@ -7,7 +7,15 @@ if (!question) {
   process.exit(1);
 }
 
-const {text, hits} = await answer(question)
+const { text, hits } = await answer(question);
 
-console.log("\nRetrieved:", hits.map((h) => `${h.id} (${h.score.toFixed(2)})`).join(", "));
+console.log(
+  "\nRetrieved:",
+  hits
+    .map(
+      (h) =>
+        `${h.id} (RRF: ${h.score.toFixed(3)}, Rerank: ${h.rerankScore.toFixed(3)})`,
+    )
+    .join(", "),
+);
 console.log("\nAnswer:\n" + text);

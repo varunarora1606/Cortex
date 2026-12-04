@@ -1,6 +1,7 @@
 import { COLLECTION, dbClient } from "./db";
 import { embed } from "./embeddings";
 import { mmr } from "./mmr";
+import { rerank } from "./rerank";
 
 interface ChunkPayload {
   content: string;
@@ -8,16 +9,18 @@ interface ChunkPayload {
   id: string;
 }
 
-export type Hit = ChunkPayload & { score: number };
+export type Hit = ChunkPayload & {
+  score: number;
+  rerankScore: number;
+};
 
-export async function retrieve(question: string, topK = 3) {
+export async function retrieve(question: string, topK = 3): Promise<Hit[]> {
   const [queryVector] = await embed([question], "query");
 
   if (!queryVector) {
     throw new Error("Failed to generate query embedding.");
   }
 
-  // Hybrid
   // Step 1: Dense + BM25 retrieval, followed by RRF fusion.
   const result = await dbClient.query(COLLECTION, {
     prefetch: [
@@ -29,7 +32,7 @@ export async function retrieve(question: string, topK = 3) {
       },
     ],
     query: { fusion: "rrf" },
-    limit: topK,
+    limit: 20,
     with_payload: true,
     with_vector: ["dense"],
   });
@@ -38,7 +41,9 @@ export async function retrieve(question: string, topK = 3) {
   const candidates = result.points.map((p) => {
     const payload = p.payload as unknown as ChunkPayload;
 
-    const vectors = p.vector as unknown as Record<string, number[]> | undefined;
+    const vectors = p.vector as
+      | Record<string, number[]>
+      | undefined;
 
     const embedding = vectors?.dense;
 
@@ -53,18 +58,21 @@ export async function retrieve(question: string, topK = 3) {
     };
   });
 
-  // Step 3: Select relevant and diverse chunks.
-  const selected = mmr(queryVector, candidates, topK, 0.7);
+  // Step 3: Select up to 10 diverse candidates.
+  const diverseCandidates = mmr(
+    queryVector,
+    candidates,
+    Math.min(10, candidates.length),
+    0.7,
+  );
 
-  // Step 4: Remove embeddings before returning to answer.ts.
-  return selected.map(({ embedding, ...hit }) => hit);
+  // Step 4: Rerank those candidates and keep the best topK.
+  const reranked = await rerank(
+    question,
+    diverseCandidates,
+    topK,
+  );
 
-  // // Vector
-  //
-  // const result = await dbClient.query(COLLECTION, {
-  //   query: queryVector,
-  //   using: "dense",
-  //   limit: topK,
-  //   with_payload: true,
-  // });
+  // Step 5: Remove embeddings before returning results.
+  return reranked.map(({ embedding, ...hit }) => hit);
 }
