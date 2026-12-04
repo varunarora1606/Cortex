@@ -32,5 +32,5 @@ export async function loadManifest(): Promise<Manifest> {
 export async function saveManifest(manifest: Manifest): Promise<void> {
   await mkdir(path.dirname(MANIFEST_PATH), { recursive: true });
 
-  await writeFile(MANIFEST_PATH, JSON.stringify(manifest), "utf-8");
+  await writeFile(MANIFEST_PATH, JSON.stringify(manifest, null, 2), "utf-8");
 }

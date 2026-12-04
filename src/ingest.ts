@@ -37,7 +37,7 @@ for (let i = 0; i < chunks.length; i += BATCH) {
 
 // Remove old chunks belonging to changed or deleted documents.
 const sourcesToDelete = [
-  ...diff.changed.map((doc) => doc.source),
+  ...docsToIndex.map((doc) => doc.source),
   ...diff.deleted,
 ];
 await deleteBySource(sourcesToDelete);
@@ -54,7 +54,7 @@ for (const doc of docsToIndex) {
   }
 }
 
-for (const source of sourcesToDelete) {
+for (const source of diff.deleted) {
   delete newManifest[source]
 }
 
