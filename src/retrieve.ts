@@ -7,7 +7,7 @@ interface ChunkPayload {
   id: string;
 }
 
-export type Hit = ChunkPayload & {score: number}
+export type Hit = ChunkPayload & { score: number };
 
 export async function retrieve(question: string, topK = 3) {
   const [queryVector] = await embed([question], "query");
@@ -16,6 +16,7 @@ export async function retrieve(question: string, topK = 3) {
     throw new Error("Failed to generate query embedding.");
   }
 
+  // Hybrid
   const result = await dbClient.query(COLLECTION, {
     prefetch: [
       { query: queryVector, using: "dense", limit: 20 },
@@ -29,6 +30,15 @@ export async function retrieve(question: string, topK = 3) {
     limit: topK,
     with_payload: true,
   });
+
+  // // Vector
+  //
+  // const result = await dbClient.query(COLLECTION, {
+  //   query: queryVector,
+  //   using: "dense",
+  //   limit: topK,
+  //   with_payload: true,
+  // });
 
   return result.points.map((p) => {
     const payload = p.payload as unknown as ChunkPayload;

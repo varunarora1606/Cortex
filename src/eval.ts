@@ -1,9 +1,8 @@
 import { retrieve } from "./retrieve";
-
-type Case = { q: string; source: string; headings: string[] };
+import { Case, devCases, holdout } from "./cases";
 
 // headings = chunk headings that count as a correct answer (without the #'s)
-const cases: Case[] = [
+const original: Case[] = [
   // ---- redis.md ----
   { q: "What's the difference between RDB and AOF?", source: "redis.md", headings: ["RDB versus AOF"] },
   { q: "How does a Redis cluster decide which node holds a key?", source: "redis.md", headings: ["Redis Cluster"] },
@@ -33,17 +32,16 @@ const cases: Case[] = [
   { q: "What happens if two threads write the same variable?", source: "golang.md", headings: ["Common concurrency pitfalls"] },
 ];
 
-const outOfScope = [
-  "How does MongoDB sharding work?",
-  "What is the capital of France?",
-  "How do I train a neural network in Python?",
-];
+// npm run eval              -> dev set
+// npm run eval -- --holdout -> held-out set
+const useHoldout = process.argv.includes("--holdout");
+const cases = useHoldout ? holdout : [...original, ...devCases];
+console.log(`set: ${useHoldout ? "holdout" : "dev"} (${cases.length} cases)`);
 
 const K = 5;
 const headingOf = (content: string) => content.split("\n")[0].replace(/^#{1,6}\s+/, "").trim();
 
 let hit1 = 0, hit3 = 0, hitK = 0, rrSum = 0;
-const correctScores: number[] = [];
 
 console.log("\n=== In-scope questions ===");
 for (const c of cases) {
@@ -57,7 +55,6 @@ for (const c of cases) {
   if (rank >= 0) {
     hitK++;
     rrSum += 1 / (rank + 1);
-    correctScores.push(hits[rank].score);
   }
 
   const mark = rank === 0 ? "✓" : rank > 0 ? `~${rank + 1}` : "✗";
@@ -68,17 +65,6 @@ for (const c of cases) {
   }
 }
 
-console.log("\n=== Out-of-scope questions (should score low) ===");
-const oosTop: number[] = [];
-for (const q of outOfScope) {
-  const [best] = await retrieve(q, 1);
-  oosTop.push(best.score);
-  console.log(`top=${best.score.toFixed(3)}  ${q}  → ${best.source}:${headingOf(best.content)}`);
-}
-
 const n = cases.length;
 console.log("\n=== Summary ===");
 console.log(`hit@1: ${hit1}/${n}   hit@3: ${hit3}/${n}   hit@${K}: ${hitK}/${n}   MRR: ${(rrSum / n).toFixed(3)}`);
-console.log(`lowest score of a correct chunk: ${Math.min(...correctScores).toFixed(3)}`);
-console.log(`highest top score for out-of-scope: ${Math.max(...oosTop).toFixed(3)}`);
-console.log("A good similarity threshold sits between those two numbers (if there is a gap).");
