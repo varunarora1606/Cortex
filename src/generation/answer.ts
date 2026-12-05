@@ -1,5 +1,5 @@
-import { CLIENT } from "./client";
-import { Hit, retrieve } from "./retrieve";
+import { CLIENT } from "./llm";
+import { Hit, retrieve } from "../retrieval/retrieve";
 
 export async function answer(
   question: string,

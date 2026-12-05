@@ -1,14 +1,14 @@
 {
-  "name": "rag",
+  "name": "Cortex",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "scratch": "tsx src/scratch.ts",
-    "ingest": "tsx src/ingest.ts",
-    "ask": "tsx src/ask.ts",
-    "eval": "tsx src/eval.ts",
-    "eval:answers": "tsx src/evalAnswers.ts"
+    "typecheck": "tsc",
+    "ingest": "tsx src/cli/ingest.ts",
+    "ask": "tsx src/cli/ask.ts",
+    "eval": "tsx src/eval/retrieval.ts",
+    "eval:answers": "tsx src/eval/answers.ts"
   },
   "author": "",
   "license": "ISC",

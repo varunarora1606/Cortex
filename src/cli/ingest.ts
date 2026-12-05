@@ -1,10 +1,10 @@
-import { chunkDocs } from "./chunker";
-import { initCollection } from "./db";
-import { compareDocuments } from "./documentDiff";
-import { embed } from "./embeddings";
-import { loadDocs } from "./loader";
-import { hashContent, loadManifest, saveManifest } from "./manifest";
-import { deleteBySource, saveIndex, StoredChunks } from "./store";
+import { chunkDocs } from "../ingestion/chunker";
+import { initCollection } from "../vectorstore/qdrant";
+import { compareDocuments } from "../ingestion/documentDiff";
+import { embed } from "../embeddings/ollama";
+import { loadDocs } from "../ingestion/loader";
+import { hashContent, loadManifest, saveManifest } from "../ingestion/manifest";
+import { deleteBySource, saveIndex, StoredChunks } from "../vectorstore/store";
 
 const docs = await loadDocs("docs");
 const manifest = await loadManifest();

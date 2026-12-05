@@ -1,4 +1,4 @@
-import { answer } from "./answer";
+import { answer } from "../generation/answer";
 
 const question = process.argv.slice(2).join(" ");
 console.log(question);

@@ -1,4 +1,4 @@
-import { retrieve } from "./retrieve";
+import { retrieve } from "../retrieval/retrieve";
 import { Case, devCases, holdout } from "./cases";
 
 // headings = chunk headings that count as a correct answer (without the #'s)

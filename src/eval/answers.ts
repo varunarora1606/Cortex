@@ -1,4 +1,4 @@
-import { answer } from "./answer";
+import { answer } from "../generation/answer";
 
 const cases = [
   { q: "How does MongoDB sharding work?", refuse: true },

@@ -1,5 +1,5 @@
-import { COLLECTION, dbClient } from "./db";
-import { embed } from "./embeddings";
+import { COLLECTION, dbClient } from "../vectorstore/qdrant";
+import { embed } from "../embeddings/ollama";
 import { mmr } from "./mmr";
 import { rerank } from "./rerank";
 
