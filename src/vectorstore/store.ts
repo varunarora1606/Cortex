@@ -1,5 +1,4 @@
 import { Chunk } from "../ingestion/chunker";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { COLLECTION, dbClient } from "./qdrant";
 
 export interface StoredChunks extends Chunk {

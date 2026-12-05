@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "typecheck": "tsc",
-    "ingest": "tsx src/cli/ingest.ts",
+    "ingest": "tsx src/ingestion/pipeline.ts",
     "ask": "tsx src/cli/ask.ts",
     "eval": "tsx src/eval/retrieval.ts",
     "eval:answers": "tsx src/eval/answers.ts"
@@ -21,14 +21,9 @@
     "doc": "docs"
   },
   "dependencies": {
-    "@langchain/core": "^1.5.2",
-    "@langchain/ollama": "^1.3.1",
-    "@langchain/textsplitters": "^1.0.2",
     "@qdrant/js-client-rest": "^1.20.0",
     "dotenv": "^18.0.10",
-    "esbuild": "^0.28.2",
-    "openai": "^7.65.0",
-    "undici-types": "^8.9.0"
+    "openai": "^7.65.0"
   },
   "type": "module",
   "keywords": []

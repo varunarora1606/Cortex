@@ -55,3 +55,125 @@ export const devCases: Case[] = [
   { q: "Why does the browser block my frontend from reading the API response?", source: "http.md", headings: ["CORS"] },
   { q: "How does a token bucket handle bursts?", source: "http.md", headings: ["Rate limiting"] },
 ];
+
+export const original: Case[] = [
+  // ---- redis.md ----
+  {
+    q: "What's the difference between RDB and AOF?",
+    source: "redis.md",
+    headings: ["RDB versus AOF"],
+  },
+  {
+    q: "How does a Redis cluster decide which node holds a key?",
+    source: "redis.md",
+    headings: ["Redis Cluster"],
+  },
+  {
+    q: "How do I stop losing data when the server restarts?",
+    source: "redis.md",
+    headings: ["Persistence", "AOF (append-only file)", "RDB versus AOF"],
+  },
+  {
+    q: "What does appendfsync everysec do?",
+    source: "redis.md",
+    headings: ["AOF (append-only file)"],
+  },
+  {
+    q: "How does a replica catch up after a brief disconnect?",
+    source: "redis.md",
+    headings: ["Partial resynchronization"],
+  },
+  {
+    q: "What happens when Redis hits maxmemory?",
+    source: "redis.md",
+    headings: ["Eviction policies"],
+  },
+  { q: "What are hash tags?", source: "redis.md", headings: ["Redis Cluster"] },
+  {
+    q: "Why is Pub/Sub not durable?",
+    source: "redis.md",
+    headings: ["Pub/Sub"],
+  },
+  {
+    q: "How do transactions work with WATCH?",
+    source: "redis.md",
+    headings: ["Transactions"],
+  },
+  {
+    q: "Why does one slow command block every other client?",
+    source: "redis.md",
+    headings: ["Single-threaded command execution"],
+  },
+  {
+    q: "What does the first byte of a RESP message mean?",
+    source: "redis.md",
+    headings: ["The RESP protocol"],
+  },
+  {
+    q: "How can I count unique items using very little memory?",
+    source: "redis.md",
+    headings: ["Bitmaps, HyperLogLog, and geospatial"],
+  },
+  {
+    q: "What does Sentinel do when the primary fails?",
+    source: "redis.md",
+    headings: ["Redis Sentinel"],
+  },
+
+  // ---- golang.md ----
+  {
+    q: "Why does my goroutine never exit?",
+    source: "golang.md",
+    headings: ["Common concurrency pitfalls"],
+  },
+  {
+    q: "How do I check whether a map key exists?",
+    source: "golang.md",
+    headings: ["Maps"],
+  },
+  {
+    q: "Why is my error not nil when I return a nil pointer?",
+    source: "golang.md",
+    headings: ["The nil interface gotcha"],
+  },
+  {
+    q: "How do I wait for several goroutines to finish?",
+    source: "golang.md",
+    headings: ["The sync package"],
+  },
+  {
+    q: "How do I cancel a long running operation?",
+    source: "golang.md",
+    headings: ["Context"],
+  },
+  {
+    q: "How do I add a timeout to a channel receive?",
+    source: "golang.md",
+    headings: ["The select statement"],
+  },
+  {
+    q: "How do I wrap and inspect errors?",
+    source: "golang.md",
+    headings: ["Error handling"],
+  },
+  {
+    q: "What is escape analysis?",
+    source: "golang.md",
+    headings: ["Stack versus heap and escape analysis"],
+  },
+  {
+    q: "What does a table-driven test look like?",
+    source: "golang.md",
+    headings: ["Testing"],
+  },
+  {
+    q: "What does GOGC control?",
+    source: "golang.md",
+    headings: ["Garbage collection"],
+  },
+  {
+    q: "What happens if two threads write the same variable?",
+    source: "golang.md",
+    headings: ["Common concurrency pitfalls"],
+  },
+];
