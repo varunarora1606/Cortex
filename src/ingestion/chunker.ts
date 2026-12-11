@@ -12,8 +12,8 @@ export type Chunk = {
 
 export async function chunkDocs(
   docs: Doc[],
-  maxSize = 1000,
-  overLap = 150,
+  maxSize = 1500,
+  overLap = 200,
 ): Promise<Chunk[]> {
   const splitter = new RecursiveCharacterTextSplitter({
     chunkSize: maxSize,
@@ -27,7 +27,7 @@ export async function chunkDocs(
 
     pieces.forEach((piece, idx) => {
       chunks.push({
-        id: `${doc.documentId}#${idx}`,
+        id: `${doc.source}#${idx}`,
         documentId: doc.documentId,
         source: doc.source,
         sourceType: doc.sourceType,

@@ -1,8 +1,21 @@
 import { Chunk } from "../ingestion/chunker";
 import { COLLECTION, dbClient } from "./qdrant";
+import { v5 as uuidv5 } from "uuid";
 
 export interface StoredChunks extends Chunk {
   embedding: number[];
+}
+
+const CHUNK_NAMESPACE = uuidv5(
+  "cortex-vector-chunks",
+  uuidv5.DNS,
+);
+
+function getPointId(chunk: Chunk): string {
+  return uuidv5(
+    chunk.id,
+    CHUNK_NAMESPACE
+  )
 }
 
 export async function clearIndex(): Promise<void> {
@@ -18,7 +31,7 @@ export async function saveIndex(chunks: StoredChunks[]): Promise<void> {
   await dbClient.upsert(COLLECTION, {
     wait: true,
     points: chunks.map((chunk) => ({
-      id: crypto.randomUUID(),
+      id: getPointId(chunk),
       vector: {
         dense: chunk.embedding,
         bm25: {
@@ -41,10 +54,10 @@ export async function saveIndex(chunks: StoredChunks[]): Promise<void> {
 export async function deleteBySource(
   sources: string[],
 ): Promise<void> {
-  const BATCH_SIZE = 100;
+  const DELETE_BATCH = 256;
 
-  for (let i = 0; i < sources.length; i += BATCH_SIZE) {
-    const batch = sources.slice(i, i + BATCH_SIZE);
+  for (let i = 0; i < sources.length; i += DELETE_BATCH) {
+    const batch = sources.slice(i, i + DELETE_BATCH);
 
     await dbClient.delete(COLLECTION, {
       wait: true,

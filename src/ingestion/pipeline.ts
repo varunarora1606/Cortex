@@ -19,7 +19,7 @@ export async function ingest() {
 
   await initCollection();
 
-  for await (const batch of loadDocBatches("data/enterprise-rag", 64)) {
+  for await (const batch of loadDocBatches("data/test", 64)) {
     const docsToIndex: Doc[] = []
 
     for (const doc of batch) {
