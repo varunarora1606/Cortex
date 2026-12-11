@@ -1,6 +1,6 @@
 import { COLLECTION, dbClient } from "../vectorstore/qdrant";
 import { embed } from "../embeddings/ollama";
-import { mmr } from "./mmr";
+import { maximalMarginalRelevance } from "@langchain/core/utils/math";
 import { rerank } from "./rerank";
 
 interface ChunkPayload {
@@ -12,6 +12,14 @@ interface ChunkPayload {
 export type Hit = ChunkPayload & {
   score: number;
   rerankScore: number;
+};
+
+export interface Candidate {
+  id: string;
+  source: string;
+  content: string;
+  score: number;
+  embedding: number[];
 };
 
 export async function retrieve(question: string, topK = 3): Promise<Hit[]> {
@@ -38,12 +46,10 @@ export async function retrieve(question: string, topK = 3): Promise<Hit[]> {
   });
 
   // Step 2: Prepare candidates for MMR.
-  const candidates = result.points.map((p) => {
+  const candidates: Candidate[] = result.points.map((p) => {
     const payload = p.payload as unknown as ChunkPayload;
 
-    const vectors = p.vector as
-      | Record<string, number[]>
-      | undefined;
+    const vectors = p.vector as Record<string, number[]> | undefined;
 
     const embedding = vectors?.dense;
 
@@ -59,19 +65,16 @@ export async function retrieve(question: string, topK = 3): Promise<Hit[]> {
   });
 
   // Step 3: Select up to 10 diverse candidates.
-  const diverseCandidates = mmr(
+  const indices = maximalMarginalRelevance(
     queryVector,
-    candidates,
-    Math.min(10, candidates.length),
+    candidates.map((c) => c.embedding),
     0.7,
+    Math.min(10, candidates.length),
   );
+  const diverseCandidates = indices.map((i) => candidates[i]);
 
   // Step 4: Rerank those candidates and keep the best topK.
-  const reranked = await rerank(
-    question,
-    diverseCandidates,
-    topK,
-  );
+  const reranked = await rerank(question, diverseCandidates, topK);
 
   // Step 5: Remove embeddings before returning results.
   return reranked.map(({ embedding, ...hit }) => hit);

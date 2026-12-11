@@ -1,8 +1,5 @@
 import "dotenv/config";
-
-interface RerankCandidate {
-  content: string;
-}
+import { Candidate } from "./retrieve";
 
 interface RerankResponse {
   results: {
@@ -11,11 +8,11 @@ interface RerankResponse {
   }[];
 }
 
-export async function rerank<T extends RerankCandidate>(
+export async function rerank(
   question: string,
-  candidates: T[],
+  candidates: Candidate[],
   topK: number,
-): Promise<(T & { rerankScore: number })[]> {
+): Promise<(Candidate & { rerankScore: number })[]> {
   if (topK <= 0 || candidates.length === 0) {
     return [];
   }
