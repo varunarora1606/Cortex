@@ -16,6 +16,11 @@ export async function* loadDocBatches(
   dir: string,
   batchSize = 64,
 ): AsyncGenerator<Doc[]> {
+  
+  if (!Number.isInteger(batchSize) || batchSize <= 0) {
+    throw new Error("Batch size must be a positive integer");
+  }
+
   const root = resolve(dir);
 
   const files = (

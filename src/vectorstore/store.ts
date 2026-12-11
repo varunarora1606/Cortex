@@ -38,12 +38,25 @@ export async function saveIndex(chunks: StoredChunks[]): Promise<void> {
   });
 }
 
-export async function deleteBySource(sources: string[]): Promise<void> {
-  for (const source of sources) {
+export async function deleteBySource(
+  sources: string[],
+): Promise<void> {
+  const BATCH_SIZE = 100;
+
+  for (let i = 0; i < sources.length; i += BATCH_SIZE) {
+    const batch = sources.slice(i, i + BATCH_SIZE);
+
     await dbClient.delete(COLLECTION, {
       wait: true,
       filter: {
-        must: [{ key: "source", match: { value: source } }],
+        must: [
+          {
+            key: "source",
+            match: {
+              any: batch,
+            },
+          },
+        ],
       },
     });
   }

@@ -1,72 +1,80 @@
-import { chunkDocs } from "../ingestion/chunker";
 import { initCollection } from "../vectorstore/qdrant";
-import { compareDocuments } from "../ingestion/documentDiff";
-import { embed } from "../embeddings/ollama";
-import { loadDocs } from "../ingestion/loader";
+import { ingestBatch } from "./ingestBatch";
+
+import { Doc, loadDocBatches } from "../ingestion/loader";
 import { hashContent, loadManifest, saveManifest } from "../ingestion/manifest";
-import { deleteBySource, saveIndex, StoredChunks } from "../vectorstore/store";
+import { deleteBySource } from "../vectorstore/store";
 
 export async function ingest() {
-  const docs = await loadDocs("docs");
+  const start = performance.now()
+
   const manifest = await loadManifest();
-
-  const diff = compareDocuments(docs, manifest);
-
-  console.log("Added:", diff.added.length);
-  console.log("Changed:", diff.changed.length);
-  console.log("Unchanged:", diff.unchanged.length);
-  console.log("Deleted:", diff.deleted.length);
+  const seenSources = new Set<string>();
+  const stats = {
+    added: 0,
+    changed: 0,
+    unchanged: 0,
+    deleted: 0,
+  };
 
   await initCollection();
 
-  const docsToIndex = [...diff.added, ...diff.changed];
-  const chunks = await chunkDocs(docsToIndex);
-  console.log(`${docsToIndex.length} files → ${chunks.length} chunks`);
+  for await (const batch of loadDocBatches("data/enterprise-rag", 64)) {
+    const docsToIndex: Doc[] = []
 
-  const stored: StoredChunks[] = [];
-  const BATCH = 64;
+    for (const doc of batch) {
+      seenSources.add(doc.source)
 
-  for (let i = 0; i < chunks.length; i += BATCH) {
-    const batch = chunks.slice(i, i + BATCH);
-    const vector = await embed(
-      batch.map((b) => b.content),
-      "document",
-    );
-    if (i === 0) {
-      console.log("Embedding dimensions:", vector[0].length);
+      const hash = hashContent(doc.content)
+      const previous = manifest[doc.source]
+
+      if(!previous) {
+        stats.added++;
+        docsToIndex.push(doc)
+      } else if (previous.hash != hash) {
+        stats.changed++;
+        docsToIndex.push(doc)
+      } else {
+        stats.unchanged++;
+      }
     }
-    batch.forEach((c, j) => stored.push({ ...c, embedding: vector[j] }));
-    console.log(`embedded ${stored.length}/${chunks.length}`);
+
+    if(docsToIndex.length == 0) continue;
+
+    const chunks = await ingestBatch(docsToIndex);
+
+    for(const doc of docsToIndex) {
+      manifest[doc.source] = {
+        hash: hashContent(doc.content),
+        chunkIds: [],
+        updatedAt: new Date().toISOString()
+      }
+    }
+
+    for (const chunk of chunks) {
+      manifest[chunk.source].chunkIds.push(chunk.id)
+    }
+
+    await saveManifest(manifest)
+
   }
 
-  // Remove chunks belonging to added(if any: for mid crash protection), changed or deleted documents.
-  const sourcesToDelete = [
-    ...docsToIndex.map((doc) => doc.source),
-    ...diff.deleted,
-  ];
-  await deleteBySource(sourcesToDelete);
+  const deleted = Object.keys(manifest).filter((source) => !seenSources.has(source))
 
-  // Insert new Chunks
-  await saveIndex(stored);
+  await deleteBySource(deleted);
 
-  const newManifest = { ...manifest };
-  for (const doc of docsToIndex) {
-    newManifest[doc.source] = {
-      hash: hashContent(doc.content),
-      chunkIds: chunks
-        .filter((chunk) => chunk.source === doc.source)
-        .map((chunk) => chunk.id),
-      updatedAt: new Date().toISOString(),
-    };
+  for (const source of deleted) {
+    delete manifest[source]
   }
 
-  for (const source of diff.deleted) {
-    delete newManifest[source];
-  }
+  await saveManifest(manifest)
 
-  await saveManifest(newManifest);
-
-  console.log("Incremental ingestion complete.");
+  console.log(stats);
+  console.log(
+    `Ingestion completed in ${
+      ((performance.now() - start) / 1000).toFixed(2)
+    }s`,
+  );
 }
 
-await ingest()
+await ingest();

@@ -1,15 +1,13 @@
-import { loadDocs } from "../ingestion/loader";
+import { loadDocBatches } from "../ingestion/loader";
 
-const docs = await loadDocs("data/enterprise-rag");
+const start = performance.now();
+let total = 0;
 
-console.log("Total documents:", docs.length);
+for await (const batch of loadDocBatches("data/enterprise-rag", 100)) {
+  total += batch.length;
+}
 
+console.log("Total documents:", total);
 console.log(
-  docs.slice(0, 3).map((doc) => ({
-    documentId: doc.documentId,
-    source: doc.source,
-    sourceType: doc.sourceType,
-    title: doc.title,
-    contentLength: doc.content.length,
-  }))
+  `Loading time: ${((performance.now() - start) / 1000).toFixed(2)}s`,
 );
