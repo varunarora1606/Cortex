@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "typecheck": "tsc",
+    "scratch": "tsx src/scratch/scratch.ts",
     "ingest": "tsx src/ingestion/pipeline.ts",
     "ask": "tsx src/cli/ask.ts",
     "eval": "tsx src/eval/retrieval.ts",
@@ -21,6 +22,7 @@
     "doc": "docs"
   },
   "dependencies": {
+    "@langchain/classic": "^1.0.66",
     "@langchain/core": "^1.5.4",
     "@langchain/textsplitters": "^1.0.2",
     "@qdrant/js-client-rest": "^1.20.0",

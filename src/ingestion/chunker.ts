@@ -3,8 +3,10 @@ import { Doc } from "./loader";
 
 export type Chunk = {
   id: string;
-  source: string;
   documentId: string;
+  source: string;
+  sourceType: string;
+  title: string;
   content: string;
 };
 
@@ -28,6 +30,8 @@ export async function chunkDocs(
         id: `${doc.documentId}#${idx}`,
         documentId: doc.documentId,
         source: doc.source,
+        sourceType: doc.sourceType,
+        title: doc.title,
         content: piece,
       })
     })

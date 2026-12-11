@@ -20,7 +20,7 @@ export async function ingest() {
   await initCollection();
 
   const docsToIndex = [...diff.added, ...diff.changed];
-  const chunks = chunkDocs(docsToIndex);
+  const chunks = await chunkDocs(docsToIndex);
   console.log(`${docsToIndex.length} files → ${chunks.length} chunks`);
 
   const stored: StoredChunks[] = [];

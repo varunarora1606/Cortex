@@ -23,13 +23,16 @@ export async function saveIndex(chunks: StoredChunks[]): Promise<void> {
         dense: chunk.embedding,
         bm25: {
           text: chunk.content,
-          model: "qdrant/bm25"
-        }
+          model: "qdrant/bm25",
+        },
       },
       payload: {
-        source: chunk.source,
-        content: chunk.content,
         id: chunk.id,
+        documentId: chunk.documentId,
+        source: chunk.source,
+        sourceType: chunk.sourceType,
+        title: chunk.title,
+        content: chunk.content,
       },
     })),
   });
