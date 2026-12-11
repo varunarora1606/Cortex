@@ -1,6 +1,6 @@
-import { DirectoryLoader } from "@langchain/classic/document_loaders/fs/directory";
+import { readdir } from "node:fs/promises";
 import { TextLoader } from "@langchain/classic/document_loaders/fs/text";
-import { basename, relative, resolve } from "node:path";
+import { basename, resolve, relative } from "node:path";
 
 export type SourceType = "github" | "slack";
 
@@ -12,56 +12,66 @@ export type Doc = {
   content: string;
 };
 
-export async function loadDocs(dir: string): Promise<Doc[]> {
+export async function* loadDocBatches(
+  dir: string,
+  batchSize = 64,
+): AsyncGenerator<Doc[]> {
   const root = resolve(dir);
 
-  const loader = new DirectoryLoader(root, {
-    ".txt": (path) => new TextLoader(path),
-    ".md": (path) => new TextLoader(path),
-  });
+  const files = (
+    await readdir(root, {
+      recursive: true,
+      withFileTypes: true,
+    })
+  ).filter((file) => file.isFile() && /\.(txt|md)$/i.test(file.name));
 
-  const documents = await loader.load();
+  console.log(`Found ${files.length} files`);
 
-  return documents.map((doc) => {
-    const source = relative(root, resolve(doc.metadata.source)).replaceAll(
-      "\\",
-      "/",
+  let processed = 0;
+
+  for (let i = 0; i < files.length; i += batchSize) {
+    const batch = files.slice(i, i + batchSize);
+
+    const loaded = await Promise.all(
+      batch.map(async (file): Promise<Doc> => {
+        const fullPath = resolve(file.parentPath, file.name);
+
+        const [doc] = await new TextLoader(fullPath).load();
+
+        const source = relative(root, fullPath).replaceAll("\\", "/");
+
+        const filename = basename(source);
+
+        const documentId =
+          filename.match(/^dsid_[a-f0-9]+(?=_|\.|$)/i)?.[0] ?? source;
+
+        const sourceType = source.split("/")[0];
+
+        if (sourceType !== "github" && sourceType !== "slack") {
+          throw new Error(`Unsupported source type: ${sourceType}`);
+        }
+
+        const title =
+          doc.pageContent
+            .split("\n")
+            .find((line) => line.trim())
+            ?.trim()
+            .replace(/^#{1,6}\s+/, "") || filename;
+
+        return {
+          documentId,
+          source,
+          sourceType,
+          title,
+          content: doc.pageContent,
+        };
+      }),
     );
 
-    const filename = basename(source);
-    const documentId =
-      filename.match(/^dsid_[a-f0-9]+(?=_|\.|$)/i)?.[0] ?? source;
+    processed += loaded.length;
 
-    const sourceType = source.split("/")[0];
+    console.log(`Loaded ${processed}/${files.length}`);
 
-    if (sourceType !== "github" && sourceType !== "slack") {
-      throw new Error(`Unsupported source type: ${sourceType}`);
-    }
-
-    const title =
-      doc.pageContent
-        .split("\n")
-        .find((line) => line.trim())
-        ?.trim()
-        .replace(/^#{1,6}\s+/, "") || filename;
-
-    return {
-      documentId,
-      source,
-      sourceType,
-      title,
-      content: doc.pageContent,
-    };
-  });
+    yield loaded;
+  }
 }
-
-// export async function loadDocs(dir: string): Promise<Doc[]> {
-//   const files = (await readdir(dir, {recursive: true})).filter((file) => file.endsWith(".md"));
-//   const docs = Promise.all(files.map(async (file) => {
-//     return {
-//       source: file,
-//       content: await readFile(`${dir}/${file}`, "utf-8"),
-//     };
-//   }));
-//   return docs;
-// }
