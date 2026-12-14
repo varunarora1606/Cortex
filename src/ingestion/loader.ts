@@ -2,7 +2,7 @@ import { readdir } from "node:fs/promises";
 import { TextLoader } from "@langchain/classic/document_loaders/fs/text";
 import { basename, resolve, relative } from "node:path";
 
-export type SourceType = "github" | "slack";
+export type SourceType = "github" | "slack" | "confluence" | "jira";
 
 export type Doc = {
   documentId: string;
@@ -16,7 +16,6 @@ export async function* loadDocBatches(
   dir: string,
   batchSize = 64,
 ): AsyncGenerator<Doc[]> {
-  
   if (!Number.isInteger(batchSize) || batchSize <= 0) {
     throw new Error("Batch size must be a positive integer");
   }
@@ -52,7 +51,12 @@ export async function* loadDocBatches(
 
         const sourceType = source.split("/")[0];
 
-        if (sourceType !== "github" && sourceType !== "slack") {
+        if (
+          sourceType !== "github" &&
+          sourceType !== "slack" &&
+          sourceType !== "confluence" &&
+          sourceType !== "jira"
+        ) {
           throw new Error(`Unsupported source type: ${sourceType}`);
         }
 

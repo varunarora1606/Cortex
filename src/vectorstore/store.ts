@@ -6,6 +6,15 @@ export interface StoredChunks extends Chunk {
   embedding: number[];
 }
 
+export interface ChunkPayload {
+  id: string;
+  documentId: string;
+  source: string;
+  sourceType:string;
+  title: string;
+  content: string;
+}
+
 const CHUNK_NAMESPACE = uuidv5(
   "cortex-vector-chunks",
   uuidv5.DNS,

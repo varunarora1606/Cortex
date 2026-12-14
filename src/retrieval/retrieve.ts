@@ -2,22 +2,14 @@ import { COLLECTION, dbClient } from "../vectorstore/qdrant";
 import { embed } from "../embeddings/ollama";
 import { maximalMarginalRelevance } from "@langchain/core/utils/math";
 import { rerank } from "./rerank";
-
-interface ChunkPayload {
-  content: string;
-  source: string;
-  id: string;
-}
+import { ChunkPayload } from "../vectorstore/store";
 
 export type Hit = ChunkPayload & {
   score: number;
   rerankScore: number;
 };
 
-export interface Candidate {
-  id: string;
-  source: string;
-  content: string;
+export interface Candidate extends ChunkPayload {
   score: number;
   embedding: number[];
 };

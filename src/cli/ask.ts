@@ -14,7 +14,7 @@ console.log(
   hits
     .map(
       (h) =>
-        `${h.id} (RRF: ${h.score.toFixed(3)}, Rerank: ${h.rerankScore.toFixed(3)})`,
+        `\nChunk Id: ${h.id} \nDocument Id: ${h.documentId} \n(RRF: ${h.score.toFixed(3)}, Rerank: ${h.rerankScore.toFixed(3)})\n`,
     )
     .join(", "),
 );
