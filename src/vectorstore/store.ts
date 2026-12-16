@@ -10,21 +10,15 @@ export interface ChunkPayload {
   id: string;
   documentId: string;
   source: string;
-  sourceType:string;
+  sourceType: string;
   title: string;
   content: string;
 }
 
-const CHUNK_NAMESPACE = uuidv5(
-  "cortex-vector-chunks",
-  uuidv5.DNS,
-);
+const CHUNK_NAMESPACE = uuidv5("cortex-vector-chunks", uuidv5.DNS);
 
 function getPointId(chunk: Chunk): string {
-  return uuidv5(
-    chunk.id,
-    CHUNK_NAMESPACE
-  )
+  return uuidv5(chunk.id, CHUNK_NAMESPACE);
 }
 
 export async function clearIndex(): Promise<void> {
@@ -60,9 +54,7 @@ export async function saveIndex(chunks: StoredChunks[]): Promise<void> {
   });
 }
 
-export async function deleteBySource(
-  sources: string[],
-): Promise<void> {
+export async function deleteBySource(sources: string[]): Promise<void> {
   const DELETE_BATCH = 256;
 
   for (let i = 0; i < sources.length; i += DELETE_BATCH) {

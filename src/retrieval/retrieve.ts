@@ -12,7 +12,7 @@ export type Hit = ChunkPayload & {
 export interface Candidate extends ChunkPayload {
   score: number;
   embedding: number[];
-};
+}
 
 export async function retrieve(question: string, topK = 3): Promise<Hit[]> {
   const [queryVector] = await embed([question], "query");

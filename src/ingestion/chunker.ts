@@ -22,8 +22,8 @@ export async function chunkDocs(
 
   const chunks: Chunk[] = [];
 
-  for(const doc of docs) {
-    const pieces = await splitter.splitText(doc.content)
+  for (const doc of docs) {
+    const pieces = await splitter.splitText(doc.content);
 
     pieces.forEach((piece, idx) => {
       chunks.push({
@@ -33,11 +33,11 @@ export async function chunkDocs(
         sourceType: doc.sourceType,
         title: doc.title,
         content: piece,
-      })
-    })
+      });
+    });
   }
 
-  return chunks
+  return chunks;
 }
 
 // export function chunkDocs(docs: Doc[], maxSize = 1000): Chunk[] {
