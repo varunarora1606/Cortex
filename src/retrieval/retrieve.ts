@@ -14,7 +14,7 @@ export interface Candidate extends ChunkPayload {
   embedding: number[];
 }
 
-export async function retrieve(question: string, topK = 3): Promise<Hit[]> {
+export async function retrievePool(question: string) {
   const [queryVector] = await embed([question], "query");
 
   if (!queryVector) {
@@ -57,7 +57,7 @@ export async function retrieve(question: string, topK = 3): Promise<Hit[]> {
   });
 
   // Step 3: Select up to 10 diverse candidates.
-  const indices = maximalMarginalRelevance(
+  const indices = candidates.length === 0 ? [] : maximalMarginalRelevance(
     queryVector,
     candidates.map((c) => c.embedding),
     0.7,
@@ -65,6 +65,11 @@ export async function retrieve(question: string, topK = 3): Promise<Hit[]> {
   );
   const diverseCandidates = indices.map((i) => candidates[i]);
 
+  return { queryVector, candidates, diverseCandidates };
+}
+
+export async function retrieve(question: string, topK = 3): Promise<Hit[]> {
+  const { diverseCandidates } = await retrievePool(question);
   // Step 4: Rerank those candidates and keep the best topK.
   const reranked = await rerank(question, diverseCandidates, topK);
 
